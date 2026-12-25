@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le mah-jong de Catherine</title>
+<meta name="description" content="Solitaire mah-jong à grandes tuiles, sans publicité et sans connexion.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mah-jong">
+<meta name="theme-color" content="#0f5f86">
+<style>
+@font-face{font-family:Lisible;font-weight:600;font-display:swap;src:url(texte-600.woff2) format("woff2")}
+@font-face{font-family:Lisible;font-weight:800;font-display:swap;src:url(texte-800.woff2) format("woff2")}
+:root{color-scheme:light;--ciel:#8ccbe8;--mer:#0f5f86;--fond:#0a4767;--encre:#12293a;--papier:#fff;--doux:#4a6272;--mimosa:#ffd84a;--mencre:#12293a;--corail:#e5402f;--pierre:#f0e9db;--pierre2:#cdc2ac}
+:root.nuit{color-scheme:dark;--ciel:#16324b;--mer:#0a2a40;--fond:#061a29;--encre:#eef4f7;--papier:#15303f;--doux:#a9c0cc;--pierre:#5d6b73;--pierre2:#434f57}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--mer);color:var(--encre);font:600 18px/1.3 Lisible,Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:50px;padding:8px 14px;background:var(--papier);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid var(--mimosa);outline-offset:2px}button:active{background:var(--mimosa);color:var(--mencre)}
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+#decor{position:absolute;left:0;top:0;width:100%;height:100%}
+header,#zone,#bas{position:relative}
+header{flex:none;display:flex;align-items:center;padding:8px 10px;color:#fff;background:var(--fond)}
+#logo{flex:none;width:50px;height:50px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:3px solid #fff;margin-right:10px}#logo img{width:100%;display:block}
+h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{display:block;font-size:16px;font-weight:600;margin-top:2px}
+#reste{flex:none;text-align:center;font-size:14px;line-height:1.1}#reste b{display:block;font-size:26px;font-weight:800}
+#zone{flex:1 1 0;height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#jeu{position:relative;z-index:0}
+.t{position:absolute;background-repeat:no-repeat;will-change:auto;cursor:pointer;transition:transform .12s}
+.t.non::after{content:"";position:absolute;left:0;top:0;width:91.6%;height:93.3%;border-radius:12%/9.4%;background:rgba(14,45,66,.42)}
+.clair .t.non::after{display:none}
+.t.pris{transform:translate(-3px,-7px) scale(1.06)}
+.t.pris::before,.t.aide::before{content:"";position:absolute;left:0;top:0;width:91.6%;height:93.3%;border-radius:12%/9.4%;box-shadow:inset 0 0 0 5px var(--corail);z-index:1}
+.t.aide::before{box-shadow:inset 0 0 0 6px #ffb400;animation:bat .7s ease-in-out infinite alternate}
+@keyframes bat{from{opacity:.35}to{opacity:1}}
+.t.part{transition:transform .28s ease-in,opacity .28s ease-in;transform:scale(1.25) translateY(-14px);opacity:0;pointer-events:none}
+.t.bute{animation:bute .22s}
+@keyframes bute{30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+#bas{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:7px;padding:9px 9px 12px;background:var(--fond)}
+#bas button{font-size:17px;padding:4px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#bas svg{width:25px;height:25px;margin-bottom:3px}#bas button[disabled]{opacity:.45}
+#bas #bi{background:var(--mimosa);color:var(--mencre)}
+.voile{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(4,28,42,.72);display:none;overflow:auto;z-index:20;padding:12px}
+.voile.on{display:flex}
+.carte{margin:auto;background:var(--papier);color:var(--encre);border-radius:20px;padding:20px 16px;width:100%;max-width:520px;text-align:center}
+.carte h2{font-size:26px;line-height:1.12;font-weight:800;margin:0 0 8px}.carte p{font-size:18px;margin:0 0 14px;color:var(--doux)}
+.carte button{background:var(--mimosa);color:var(--mencre);font-size:19px;margin:5px}
+.carte .large{display:block;width:100%;margin:0 0 9px}.carte .second{background:var(--ciel);color:#12293a}.nuit .carte .second{background:#2b5872;color:#fff}
+.credits{font-size:14px!important;line-height:1.4;margin:12px 0 0!important}.credits a{color:inherit}
+#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-gap:8px;margin-bottom:12px}
+#liste button{margin:0;padding:8px 4px;font-size:15px;line-height:1.15;background:var(--ciel);color:#12293a;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.nuit #liste button{background:#24506a;color:#fff}
+#liste button.fait{background:var(--mimosa);color:#12293a}#liste svg{width:66px;height:72px;margin-bottom:4px}
+#jeux button{display:flex;align-items:center;width:100%;margin:0 0 9px;padding:8px 12px;text-align:left;background:var(--ciel);color:#12293a}.nuit #jeux button{background:#24506a;color:#fff}#jeux button[aria-pressed=true]{background:var(--mimosa);color:#12293a}
+#jeux i{flex:none;width:43px;height:54px;margin-right:4px}#jeux span{margin-left:8px}
+/* album : la photo se découvre morceau par morceau */
+.photo{position:relative;border-radius:12px;overflow:hidden;margin:0 auto 12px;background:var(--pierre2)}
+.photo img{width:100%;display:block}
+.photo div{position:absolute;left:0;top:0;width:100%;height:100%;display:grid}
+.photo s{background:var(--mer);border:1px solid rgba(255,255,255,.35)}.photo s.vu{visibility:hidden}
+.photo s.neuf{animation:leve 1.5s .7s ease-in-out both}
+@keyframes leve{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-40%) scale(.9);visibility:hidden}}
+#vic .carte{animation:monte .7s cubic-bezier(.2,.9,.3,1.05) both}
+@keyframes monte{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+#maree{position:fixed;left:-10%;width:120%;bottom:0;height:58vh;pointer-events:none;z-index:19;transform:translateY(102%)}
+#maree.on{animation:maree 3.4s ease-in-out both}
+@keyframes maree{45%{transform:translateY(0)}60%{transform:translateY(4%)}100%{transform:translateY(102%)}}
+/* Catherine passe la tête */
+#scene{position:fixed;right:0;bottom:92px;z-index:18;pointer-events:none;display:flex;align-items:flex-end;transform:translateX(110%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.9,.3,1.08),visibility 0s .5s}
+#scene.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.9,.3,1.08)}
+#scene img{width:138px;border-radius:14px 0 0 14px;border:4px solid #fff;border-right:0;display:block}
+#scene p{margin:0 8px 80px 8px;background:#fff;color:#12293a;border-radius:16px 16px 3px 16px;padding:10px 14px;font-size:19px;line-height:1.2;max-width:210px;font-weight:800}
+.serieux #scene{display:none}
+/* les volets */
+#ouverture{background:#f1c27a;z-index:30;padding:14px;text-align:center;color:#12293a}
+#ouverture.fete{background:#f7a99a}
+#ouverture .in{margin:auto;max-width:460px;width:100%;position:relative;z-index:1}
+#ouverture h2{font-size:clamp(28px,8vw,40px);line-height:1.08;font-weight:800;margin:0 0 4px}#ouverture p{font-size:20px;margin:0 0 12px}
+#fen{position:relative;width:min(280px,66vw,42vh);margin:0 auto 14px;padding:0;background:none;border-radius:0;display:block;perspective:900px}
+#fen .cadre{display:block;border:10px solid #fff8ea;box-shadow:0 0 0 3px #c99a55;background:#12293a}#fen img{width:100%;display:block}
+.volet{position:absolute;top:0;height:100%;width:50%;transition:transform 1.5s cubic-bezier(.4,.1,.2,1);backface-visibility:visible}
+.volet svg{width:100%;height:100%;display:block}
+.volet.a{left:0;transform-origin:0 50%}.volet.b{right:0;transform-origin:100% 50%}
+.ouvert .volet.a{transform:rotateY(-152deg)}.ouvert .volet.b{transform:rotateY(152deg)}
+#ouverture .apres{visibility:hidden;opacity:0;transition:opacity .6s 1.3s}.ouvert .apres{visibility:visible!important;opacity:1!important}
+#ouverture .apres button{background:#0f5f86;color:#fff;font-size:21px;padding:13px 26px}
+.flocon{position:fixed;top:-14px;width:9px;height:9px;border-radius:50%;background:#fff;opacity:.95;pointer-events:none;animation:neige linear infinite}
+@keyframes neige{to{transform:translate(28px,105vh)}}
+#guide ol{text-align:left;padding-left:24px;font-size:18px}#guide li{margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:380px){h1{font-size:18px}#bas button{font-size:15px}}
+@media(min-width:760px) and (orientation:landscape){#app{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr}#zone{grid-column:1;grid-row:1/3;height:100%}header{grid-column:2;flex-direction:column;text-align:center;padding:16px 10px}#logo{width:86px;height:86px;margin:0 0 8px}#reste{margin-top:14px}#bas{grid-column:2;grid-template-columns:1fr;align-content:end;height:100%}#scene{bottom:20px;right:230px}}
+</style>
+</head>
+<body>
+<div id="app">
+<svg id="decor" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="800" fill="var(--mer)"/><rect width="400" height="215" fill="var(--ciel)"/><path d="M0 215V178L38 160 70 172 104 146 150 170 188 162 226 184 262 178 300 215Z" fill="var(--pierre)"/><path d="M38 160 70 172 60 215H20ZM104 146 150 170 138 215H96ZM188 162 226 184 220 215H180Z" fill="var(--pierre2)"/><path d="M286 215 322 194 352 203 400 186V215Z" fill="var(--pierre)"/><g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"><path d="M20 262q14-10 28 0t28 0M250 290q14-10 28 0t28 0M90 372q14-10 28 0t28 0M300 430q14-10 28 0t28 0M30 520q14-10 28 0t28 0M220 588q14-10 28 0t28 0M110 690q14-10 28 0t28 0M310 730q14-10 28 0t28 0"/></g></svg>
+<header><button id="logo" aria-label="Dire bonjour à Catherine"><img src="logo.webp" alt=""></button><h1>Le mah-jong de Catherine<small id="nom"></small></h1><div id="reste"><b id="nb"></b>paires</div></header>
+<div id="zone"><div id="jeu" role="application" aria-label="Plateau de mah-jong"></div></div>
+<div id="bas">
+<button id="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.500h4M12 3a6.5 6.5 0 0 0-3.8 11.800c.6.5.8 1 .8 1.700h6c0-.7.2-1.2.8-1.700A6.5 6.5 0 0 0 12 3Z"/></svg>Indice</button>
+<button id="ba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 3.5 9.5 8 14M4 9.500h10a5.5 5.5 0 0 1 0 11h-4"/></svg>Annuler</button>
+<button id="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3"/></svg>Mélanger</button>
+<button id="bmenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg>Menu</button>
+</div></div>
+<svg id="maree" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40q25-34 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0Z" fill="#fff"/><path d="M0 54q25-34 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0Z" fill="#3aa3c9"/><path d="M0 110q25-26 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0Z" fill="#1c7ba6"/></svg>
+<div id="scene" aria-hidden="true"><p id="sp"></p><img src="coucou.webp" alt=""></div>
+<div class="voile" id="dial" role="dialog" aria-modal="true"><div class="carte"><h2 id="dt"></h2><p id="dp"></p><button id="d1"></button><button id="d2" class="second"></button></div></div>
+<div class="voile" id="vic" role="dialog" aria-modal="true"><div class="carte"><h2 id="vt"></h2><p id="vp"></p><div id="vf"></div><button id="vn">Plateau suivant</button><button id="va" class="second">Mon album</button></div></div>
+<div class="voile" id="menu" role="dialog" aria-modal="true"><div class="carte">
+<button class="large" id="mp">Choisir un plateau</button><button class="large" id="mt">Choisir les tuiles</button><button class="large" id="mj">Surprise du jour</button><button class="large" id="mal">Mon album photo</button>
+<button class="large second" id="mr">Recommencer ce plateau</button><button class="large second" id="mo"></button><button class="large second" id="mph"></button><button class="large second" id="mn"></button><button class="large second" id="ms"></button><button class="large second" id="mi">Mettre l’icône sur l’écran d’accueil</button><button class="large second" id="mv">Rouvrir les volets</button><button class="large" id="mf">Fermer</button>
+<p class="credits">Dessins : <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> de Microsoft (licence MIT). Polices Atkinson Hyperlegible Next et Noto Serif (OFL).</p></div></div>
+<div class="voile" id="plateaux" role="dialog" aria-modal="true"><div class="carte"><h2>Quel plateau ?</h2><p id="pf"></p><div id="liste"></div><button data-ferme="plateaux">Fermer</button></div></div>
+<div class="voile" id="tuiles" role="dialog" aria-modal="true"><div class="carte"><h2>Quelles tuiles ?</h2><div id="jeux"></div><button data-ferme="tuiles">Fermer</button></div></div>
+<div class="voile" id="album" role="dialog" aria-modal="true"><div class="carte"><h2>L’album de Catherine</h2><p id="ap"></p><div id="af"></div><button data-ferme="album">Fermer</button></div></div>
+<div class="voile" id="guide" role="dialog" aria-modal="true"><div class="carte"><h2>L’icône sur l’écran d’accueil</h2><ol id="gl"></ol><button data-ferme="guide">Compris</button></div></div>
+<div class="voile" id="ouverture" role="dialog" aria-modal="true"><div class="in"><h2 id="oh"></h2><p id="op"></p>
+<button id="fen" aria-label="Ouvrir les volets"><span class="cadre"><img src="fenetre.webp" alt="Catherine passe la tête entre deux portes et sourit"></span><span class="volet a"><svg viewBox="0 0 100 270" preserveAspectRatio="none"><use href="#vo"/></svg></span><span class="volet b"><svg viewBox="0 0 100 270" preserveAspectRatio="none"><use href="#vo"/></svg></span></button>
+<div class="apres"><p id="om"></p><button id="og"></button></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="vo"><rect width="100" height="270" fill="#4f8fc0"/><rect x="1.5" y="1.5" width="97" height="267" fill="none" stroke="#2f6a98" stroke-width="3"/><g id="lam"></g></g></defs></svg>
+<script src="moteur.js"></script>
+<script src="photos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),CLE='mahjong-catherine-1';
+let M={v:1,set:'mer',photos:1,faits:{},gagnes:0,p:0};
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&s.v)M=Object.assign(M,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(M))}catch(e){}};
+const montre=i=>$(i).classList.add('on'),cache=i=>$(i).classList.remove('on');
+const JEUX={mer:['Bord de mer',30,[3,13,18]],jardin:['Au jardin',30,[0,14,9]],gourmand:['Gourmandises',30,[7,16,22]],animaux:['Animaux',30,[0,5,27]],classique:['Mah-jong traditionnel',36,[0,9,31]],noel:['Noël',30,[0,4,2]]};
+const prefs=['mer','jardin','gourmand','animaux','classique','noel'];
+let T=[],V=[],A=[],F=[],els=[],sel=-1,H=[],w=50,fini=false,nIndice=0,sceneT;
+const jour=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+// Une face de tuile = numéro dans la planche du jeu ; 100 et plus = photo souvenir
+function melange(L){for(let i=L.length-1;i>0;i--){const j=hasard(i+1);[L[i],L[j]]=[L[j],L[i]]}return L}
+function paires(n,set){const L=melange(Array.from({length:JEUX[set][1]},(_,i)=>i)),P=[];
+  if(M.photos){const S=melange(Array.from({length:SOUVENIRS},(_,i)=>100+i)).slice(0,Math.min(SOUVENIRS,Math.max(2,Math.round(n/8))));S.forEach(f=>P.push(f))}
+  for(let k=0;P.length<n;k++){const f=L[k%L.length];P.push(f);if(P.length<n)P.push(f)}return P}
+function lance(p,set,sorte){
+  const D=sorte==='jour';if(D)ALEA=graine('mahjong '+jour());
+  const pl=D?invente():PLATEAUX[p];let t=pose(pl),f=null,v;
+  v=voisins(t);const a=t.map(()=>1);do f=distribue(t,v,a,paires(t.length/2,set));while(!f);ALEA=Math.random;
+  M.jeu={T:t,A:a,F:f,H:[],p,set,nom:pl.n,s:sorte||''};if(sorte!=='jour')M.p=p;save();reprend()}
+function reprend(){const J=M.jeu;T=J.T;A=J.A;F=J.F;H=J.H;V=voisins(T);sel=-1;fini=false;$('nom').textContent=J.nom;dessine();if(!A.some(x=>x))lance(M.p,M.set)}
+function garde(){M.jeu.A=A;M.jeu.F=F;M.jeu.T=T;M.jeu.H=H=H.slice(-60);save()}
+
+function mesure(){const z=$('zone'),W=z.clientWidth-14,Ht=z.clientHeight-14;let x0=99,x1=-9,y0=99,y1=-9,zm=0;
+  T.forEach(t=>{x0=Math.min(x0,t[0]);x1=Math.max(x1,t[0]);y0=Math.min(y0,t[1]);y1=Math.max(y1,t[1]);zm=Math.max(zm,t[2])});
+  const e=.085,cw=x1-x0+1.1+zm*e,ch=(y1-y0+1.08)*168/132+zm*e;w=Math.min(W/cw,Ht/ch,innerWidth<700?86:96);return{x0,y0,zm,e,cw,ch}}
+function face(el,f,set){const s=f>=100,n=s?f-100:f,q=s?'souvenirs':set,L=s?Math.max(6,SOUVENIRS):JEUX[set][1],r=Math.ceil(L/6);
+  el.style.backgroundImage=`url(${q}.webp)`;el.style.backgroundSize=`600% ${r*100}%`;el.style.backgroundPosition=`${(n%6)*20}% ${r>1?Math.floor(n/6)*100/(r-1):0}%`}
+function dessine(){const g=mesure(),h=w*168/132,b=$('jeu');b.textContent='';b.style.width=g.cw*w+'px';b.style.height=g.ch*w+'px';els=[];
+  const fr=document.createDocumentFragment();
+  T.forEach((t,i)=>{els[i]=null;if(!A[i])return;const e=document.createElement('div');e.className='t';e.dataset.i=i;
+    e.style.cssText=`left:${((t[0]-g.x0)+(g.zm-t[2])*g.e)*w}px;top:${(t[1]-g.y0)*h+(g.zm-t[2])*g.e*w}px;width:${w*144/132}px;height:${h*180/168}px;z-index:${Math.round(t[2]*10000+t[1]*200+t[0]*2)}`;
+    face(e,F[i],M.jeu.set);els[i]=e;fr.appendChild(e)});b.appendChild(fr);etat()}
+function etat(){let n=0;for(let i=0;i<T.length;i++)if(A[i]){n++;const e=els[i];e.classList.toggle('non',!libre(V,A,i));e.classList.toggle('pris',i===sel)}
+  $('nb').textContent=n/2;$('ba').disabled=!H.length}
+function sansAide(){els.forEach(e=>e&&e.classList.remove('aide'))}
+$('jeu').addEventListener('pointerdown',ev=>{const e=ev.target.closest('.t');if(!e||fini)return;ev.preventDefault();touche(+e.dataset.i)});
+function touche(i){if(!A[i])return;sansAide();
+  if(!libre(V,A,i)){const e=els[i];e.classList.remove('bute');void e.offsetWidth;e.classList.add('bute');if(++nB%5===0)passe(['ballons',nB%10?'Tuile coincée ! C’est interdit, comme les ballons.':'J’ai dit : pas touche aux tuiles coincées.']);return}
+  if(i===sel)sel=-1;else if(sel>=0&&F[sel]===F[i]){retire(sel,i);return}else sel=i;etat()}
+function retire(a,b){H.push([a,b]);A[a]=A[b]=0;sel=-1;[a,b].forEach(i=>{const e=els[i];e.classList.remove('pris');e.style.zIndex=99999;e.classList.add('part');setTimeout(()=>e.remove(),300);els[i]=null});
+  garde();etat();const n=A.reduce((x,y)=>x+y,0);
+  if(!n){fini=true;setTimeout(gagne,380);return}
+  if(n===Math.floor(T.length/4)*2)passe(['cheveux','Déjà la moitié !']);
+  if(!coups(V,A,F).length)setTimeout(bloque,420)}
+function bloque(){dit('Plus aucune paire libre','Ça arrive même aux meilleures. Rien n’est perdu.','Mélanger',brasse,'Revenir en arrière',()=>annule(3))}
+function annule(n){for(let k=0;k<(n||1)&&H.length;k++){const x=H.pop();if(x.length===2&&!Array.isArray(x[0])){A[x[0]]=A[x[1]]=1}else{T=x[0];A=x[1];F=x[2];V=voisins(T)}}
+  sel=-1;garde();dessine()}
+function brasse(){const L=[];for(let i=0;i<T.length;i++)if(A[i])L.push(i);if(L.length<2)return;H.push([T.map(t=>t.slice()),A.slice(),F.slice()]);
+  const c={},P=[];L.forEach(i=>c[F[i]]=(c[F[i]]||0)+1);for(const f in c)for(let k=0;k<c[f]/2;k++)P.push(+f);
+  let f=distribue(T,V,A,P);
+  if(!f){ // la pile ne peut plus se vider : on étale les tuiles
+    const W=Math.min(6,Math.max(2,Math.ceil(Math.sqrt(L.length))));T=L.map((_,k)=>[k%W,Math.floor(k/W),0]);A=T.map(()=>1);V=voisins(T);do f=distribue(T,V,A,P);while(!f)}
+  F=f;sel=-1;garde();dessine()}
+$('ba').onclick=()=>{if(!fini)annule()};$('bm').onclick=()=>{if(!fini)brasse()};
+$('bi').onclick=()=>{if(fini)return;const r=indice(V,A,F,160);if(!r)return bloque();sel=-1;etat();sansAide();
+  if(!r.sur)return dit('Cette partie est mal engagée','Avec les tuiles comme elles sont, elle ne semble plus pouvoir se vider.','Mélanger',brasse,'Revenir en arrière',()=>annule(3));
+  r.c.forEach(i=>els[i].classList.add('aide'));if(nIndice++%5===0)passe(MOTS[(nIndice/5|0)%MOTS.length])};
+function dit(t,p,a,f,b,g){$('dt').textContent=t;$('dp').textContent=p;$('d1').textContent=a;$('d2').textContent=b;montre('dial');$('d1').onclick=()=>{cache('dial');f()};$('d2').onclick=()=>{cache('dial');if(g)g()}}
+
+const MOTS=[['regard','Moi, j’ai vu. Mais je ne dis rien.'],['coucou','Coucou ! Là, juste là.'],['cheveux','Quoi, tu ne la voyais pas ?'],['regard','Celle-là ? Depuis le début.'],['coucou','Je ne fais que passer.']];
+const SALUTS=[['coucou','Coucou, c’est moi !'],['ballons','Jeux de ballons interdits. Mah-jong autorisé.'],['cheveux','Coiffée par le mistral.'],['regard','Encore un petit plateau, alors.']];let nB=0;let nS=0;
+function passe(m){if(M.serieux)return;$('scene').querySelector('img').src=m[0]+'.webp';$('sp').textContent=m[1];clearTimeout(sceneT);montre('scene');sceneT=setTimeout(()=>cache('scene'),2600)}
+$('logo').onclick=()=>passe(SALUTS[nS++%SALUTS.length]);
+
+// Victoire : une marée monte, puis un morceau de photo se découvre
+const MORCEAUX=6;
+const BRAVOS=['Bravo, Catherine !','Quel coup d’œil, Catherine !','Plateau net, Catherine !','Pas une tuile ne résiste !','Beau travail, Catherine !','Et hop, tout est rangé !'];
+function vignette(n,neuf){const p=PHOTOS[n],k=Math.min(MORCEAUX,Math.max(0,M.gagnes-n*MORCEAUX)),c=p.l>p.h?[3,2]:[2,3],o=[4,0,2,5,1,3];
+  return `<div class="photo" style="max-width:${p.l>p.h?440:290}px"><img src="${p.f}" alt="" width="${p.l}" height="${p.h}" style="height:auto"><div style="grid-template-columns:repeat(${c[0]},1fr);grid-template-rows:repeat(${c[1]},1fr)">${Array.from({length:6},(_,i)=>{const r=o.indexOf(i);return `<s class="${neuf&&r===k-1?'neuf':r<k?'vu':''}"></s>`}).join('')}</div></div>`}
+function gagne(){M.gagnes++;if(M.jeu.s!=='jour')M.faits[M.jeu.p]=1;M.jeu.fin=1;save();
+  $('maree').classList.remove('on');void $('maree').getBoundingClientRect();$('maree').classList.add('on');
+  const n=Math.floor((M.gagnes-1)/MORCEAUX),plein=M.gagnes%MORCEAUX===0;$('vt').textContent=BRAVOS[(M.gagnes-1)%BRAVOS.length];
+  if(n<PHOTOS.length){$('vp').textContent=plein?'La photo est complète. La voici dans l’album.':`Un morceau de photo de plus. Encore ${MORCEAUX-M.gagnes%MORCEAUX} pour la voir en entier.`;$('vf').innerHTML=vignette(n,true)}
+  else{$('vp').textContent=`${M.gagnes} plateaux vidés, l’album est complet.`;$('vf').innerHTML=vignette(M.gagnes%PHOTOS.length,false)}
+  setTimeout(()=>montre('vic'),1500)}
+$('vn').onclick=()=>{cache('vic');let p=M.p;for(let k=0;k<=30;k++){const q=(M.p+k)%30;if(!M.faits[q]){p=q;break}if(k===30)p=(M.p+1)%30}lance(p,M.set)};
+$('va').onclick=()=>{album()};
+function album(){$('af').innerHTML=PHOTOS.map((_,i)=>M.gagnes>i*MORCEAUX||i===0?vignette(i,false):'').join('');const r=PHOTOS.length*MORCEAUX-M.gagnes;
+  $('ap').textContent=M.gagnes?(M.gagnes===1?'Un plateau vidé.':M.gagnes+' plateaux vidés.')+(r>0?' D’autres photos se cachent encore.':' Toutes les photos sont là.'):'Chaque plateau vidé découvre un morceau de photo.';cache('menu');montre('album')}
+
+function mini(p){const t=pose(p),X=Math.max(...t.map(a=>a[0]))+1,Y=Math.max(...t.map(a=>a[1]))+1,k=['#fff6dc','#ffe39a','#ffc65c','#f59a3c','#e5402f'];
+  return `<svg viewBox="-.2 -.2 ${X+.4} ${Y*1.27+.4}">${t.sort((a,b)=>a[2]-b[2]).map(a=>`<rect x="${a[0]+.04}" y="${a[1]*1.27+.04}" width=".92" height="1.19" rx=".14" fill="${k[Math.min(4,a[2])]}" stroke="#12293a" stroke-width=".07"/>`).join('')}</svg>`}
+$('mp').onclick=()=>{cache('menu');const n=Object.keys(M.faits).length;$('pf').textContent=n?`${n} sur ${PLATEAUX.length} déjà vidés, en jaune.`:'Du plus simple au plus garni.';
+  $('liste').innerHTML=PLATEAUX.map((p,i)=>`<button data-p="${i}" class="${M.faits[i]?'fait':''}">${mini(p)}${p.n}</button>`).join('');montre('plateaux')};
+$('liste').onclick=e=>{const b=e.target.closest('button');if(b){cache('plateaux');lance(+b.dataset.p,M.set)}};
+function listeJeux(){$('jeux').innerHTML=prefs.map(k=>`<button data-k="${k}" aria-pressed="${M.set===k}"><i></i><i></i><i></i><span>${JEUX[k][0]}</span></button>`).join('');
+  $('jeux').querySelectorAll('button').forEach(b=>b.querySelectorAll('i').forEach((x,n)=>face(x,JEUX[b.dataset.k][2][n],b.dataset.k)))}
+$('mt').onclick=()=>{cache('menu');listeJeux();montre('tuiles')};
+$('jeux').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;M.set=k;cache('tuiles');
+  // on garde la partie en cours : mêmes paires, nouveaux dessins
+  const n=JEUX[k][1],J=M.jeu,map={},L=melange(Array.from({length:n},(_,i)=>i));let q=0;const tr=f=>f>=100?f:(map[f]===undefined?map[f]=L[q++%n]:map[f]);
+  F=F.map(tr);H=H.map(h=>h.length===3?[h[0],h[1],h[2].map(tr)]:h);J.set=k;garde();dessine()};
+$('mj').onclick=()=>{cache('menu');lance(M.p,M.set,'jour')};$('mal').onclick=album;
+$('mr').onclick=()=>{cache('menu');while(H.length)annule(60);dessine()};
+$('mo').onclick=()=>{M.clair=!M.clair;save();reglages()};$('mn').onclick=()=>{M.nuit=!M.nuit;save();reglages()};$('ms').onclick=()=>{M.serieux=!M.serieux;save();reglages()};
+$('mph').onclick=()=>{M.photos=M.photos?0:1;save();reglages();cache('menu');lance(M.p,M.set)};
+function reglages(){const c=document.documentElement.classList;c.toggle('nuit',!!M.nuit);c.toggle('clair',!!M.clair);c.toggle('serieux',!!M.serieux);
+  $('mo').textContent=M.clair?'Assombrir les tuiles bloquées':'Ne pas assombrir les tuiles bloquées';$('mph').textContent=M.photos?'Jouer sans les photos':'Remettre les photos sur les tuiles';$('mn').textContent=M.nuit?'Passer en mode clair':'Passer en mode sombre';$('ms').textContent=M.serieux?'Rappeler Catherine':'Mode sérieux (sans Catherine)'}
+$('bmenu').onclick=()=>montre('menu');$('mf').onclick=()=>cache('menu');
+document.querySelectorAll('[data-ferme]').forEach(b=>b.onclick=()=>{cache(b.dataset.ferme)});
+['menu','plateaux','tuiles','guide'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))cache(i)}));
+
+// Les volets : première ouverture, Noël, et du 12 au 18 novembre
+$('lam').innerHTML=Array.from({length:19},(_,i)=>`<rect x="11" y="${12+i*13}" width="78" height="8" rx="1.5" fill="${i%2?'#6aa6d3':'#74afda'}"/><rect x="11" y="${18+i*13}" width="78" height="2.5" fill="#2f6a98"/>`).join('');
+let occ='noel';
+function volets(o){occ=o;const f=o==='anniv',d=new Date().getDate(),c=$('ouverture');c.classList.remove('ouvert');c.classList.toggle('fete',f);
+  $('oh').textContent='Toc, toc… Catherine ?';$('op').textContent='Toucher les volets pour les ouvrir.';
+  $('om').innerHTML=(f?(d>12?'Avec un tout petit peu de retard.<br>':'')+'Une année de plus et toujours l’œil vif.':'Un mah-jong rien qu’à toi : sans publicité, avec des photos à découvrir.')+'<br>De la part de Simon.';$('og').textContent=f?'Souffler les bougies':'Commencer à jouer';
+  c.querySelectorAll('.flocon').forEach(x=>x.remove());const K=['#ffd84a','#e5402f','#fff','#0f5f86','#7cc48a'];
+  for(let i=0;i<24;i++){const x=document.createElement('i');x.className='flocon';x.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*8}s;animation-delay:${-Math.random()*15}s`+(f?`;background:${K[i%5]};width:${7+i%4*2}px;height:${10+i%3*3}px;border-radius:2px`:'');c.appendChild(x)}
+  montre('ouverture')}
+$('fen').onclick=()=>{$('ouverture').classList.add('ouvert');$('oh').textContent=occ==='anniv'?'Joyeux anniversaire, Catherine\u00a0!':'Joyeux Noël, Catherine\u00a0!';$('op').innerHTML='&nbsp;'};
+$('og').onclick=()=>{cache('ouverture');$('ouverture').querySelectorAll('.flocon').forEach(x=>x.remove());const a=new Date().getFullYear(),f=occ==='anniv';
+  if(f)M.anniv=a;else M.noel=a;if(!M.vu||f||new Date().getMonth()===11){const p=M.p;lance(f?GATEAU:SAPIN,f?'gourmand':'noel');M.p=p}M.vu=1;save()};
+$('mv').onclick=()=>{cache('menu');const d=new Date();volets(d.getMonth()===10&&d.getDate()>11&&d.getDate()<19?'anniv':'noel')};
+function surprise(){const d=new Date(),a=d.getFullYear(),m=d.getMonth(),j=d.getDate();if(!M.vu)volets('noel');else if(m===10&&j>11&&j<19&&M.anniv!==a)volets('anniv');else if(m===11&&j>23&&j<27&&M.noel!==a)volets('noel')}
+
+// Icône, écran allumé, hors connexion
+let invite;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e});
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('mi').style.display='none';
+$('mi').onclick=()=>{cache('menu');if(invite){invite.prompt();invite=null;return}
+  $('gl').innerHTML=(/iPhone|iPad/.test(navigator.userAgent)?['Ouvrir cette page dans Safari.','Toucher le bouton Partager, le carré avec une flèche vers le haut.','Choisir « Sur l’écran d’accueil », puis « Ajouter ».']:['Ouvrir cette page dans Chrome.','Toucher les trois points, en haut à droite.','Choisir « Ajouter à l’écran d’accueil » ou « Installer l’application ».']).map(x=>`<li>${x}</li>`).join('');montre('guide')};
+const eveil=()=>{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(()=>{})};document.addEventListener('visibilitychange',eveil);eveil();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(dessine,120)});
+if(M.nuit===undefined)M.nuit=false;reglages();if(M.jeu&&M.jeu.A.some(x=>x))reprend();else lance(M.p||0,M.set);surprise();
+}
+</script>
+</body>
+</html>
