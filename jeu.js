@@ -11,7 +11,7 @@ const NIVEAUX=[['Sixième','Presque impossible de se coincer. Indices et mélang
 const niv=()=>M.jeu.niv===undefined?1:M.jeu.niv,reste=k=>M.jeu[k]===undefined?99:M.jeu[k];
 let pret=false,T=[],V=[],A=[],F=[],els=[],sel=-1,H=[],w=50,fini=false,nIndice=0,sceneT;
 // La note monte à chaque paire trouvée sans indice
-let suite=0;const son=n=>{if(!M.muet)Sons.joue(n)};
+let suite=0,fil=0;const son=n=>{if(!M.muet)Sons.joue(n)};
 // Mythologie : chaque paire trouvée donne sa légende
 const LEGENDES=["La chouette d’Athéna", "La foudre de Zeus", "Le trident de Poséidon", "La vigne de Dionysos", "La tortue dont Hermès fit une lyre", "Le marteau d’Héphaïstos", "Le cerf d’Artémis", "Le char d’Hélios", "La lune de Séléné", "La conque de Triton", "Le paon d’Héra", "Le bouclier d’Achille", "L’arc d’Éros", "La pomme de discorde", "L’olivier offert à Athènes", "Les moissons de Déméter", "La jarre de Pandore", "Le fil d’Ariane", "La chevelure de Méduse", "Le cygne de Léda", "L’aigle de Prométhée", "Le lion de Némée", "Le sanglier d’Érymanthe", "Le crabe qui aida l’Hydre", "Le scorpion d’Orion", "La fleur de Hyacinthe", "Clytie, qui suit le Soleil", "Typhon, sous l’Etna", "Le navire Argo", "Le feu volé aux dieux"];
 let legT;function legende(t){const l=$('legende');l.textContent=t;l.classList.add('on');clearTimeout(legT);legT=setTimeout(()=>l.classList.remove('on'),2600)}
@@ -29,7 +29,7 @@ function lance(p,set,sorte){
   const D=sorte==='jour';if(D)ALEA=graine('mahjong '+jour());
   const pl=D?invente():PLATEAUX[p];let t=pose(pl),f=null,v;
   const nv=D||M.niveau===undefined?1:M.niveau;v=voisins(t);const a=t.map(()=>1);if(nv>1)f=corse(t,v,()=>paires(t.length/2,set,nv),nv>2?40:5,nv>2?700:200);while(!f)f=distribue(t,v,a,paires(t.length/2,set,nv));ALEA=Math.random;
-  M.jeu={T:t,A:a,F:f,H:[],p,set,nom:pl.n,s:sorte||'',j:D?jour():'',niv:nv,ind:NIVEAUX[nv][2],mel:NIVEAUX[nv][3]};if(sorte!=='jour')M.p=p;save();if(pret)son('brasse');reprend()}
+  M.jeu={T:t,A:a,F:f,H:[],p,set,nom:pl.n,s:sorte||'',j:D?jour():'',niv:nv,ind:NIVEAUX[nv][2],mel:NIVEAUX[nv][3],aide:0};if(sorte!=='jour')M.p=p;save();if(pret)son('brasse');reprend()}
 // Un plateau entamé n'est jamais remplacé sans demander
 const entame=()=>!!M.jeu&&!M.jeu.fin&&M.jeu.H.length>0&&M.jeu.A.some(x=>x);
 function change(f){if(!entame())return f();const n=M.jeu.A.reduce((a,b)=>a+b,0)/2;
@@ -55,17 +55,19 @@ $('jeu').addEventListener('pointerdown',ev=>{const e=ev.target.closest('.t');if(
 function touche(i){if(!A[i])return;sansAide();
   if(!libre(V,A,i)){const e=els[i];e.classList.remove('bute');void e.offsetWidth;e.classList.add('bute');son('coince');if(++nB%5===0)passe(['ballons',nB%10?'Tuile coincée ! C’est interdit, comme les ballons.':'J’ai dit : pas touche aux tuiles coincées.']);return}
   if(i===sel){sel=-1;son('lache')}else if(sel>=0&&F[sel]===F[i]){retire(sel,i);return}else{sel=i;son('choix')}etat()}
-function retire(a,b){if(M.jeu.set==='mythe'&&F[a]<100)legende(LEGENDES[F[a]]);son('p'+Math.min(7,suite++));if(suite>7)suite=3;H.push([a,b]);A[a]=A[b]=0;sel=-1;[a,b].forEach(i=>{const e=els[i];e.classList.remove('pris');e.style.zIndex=99999;e.classList.add('part');setTimeout(()=>e.remove(),300);els[i]=null});
+function retire(a,b){if(M.jeu.set==='mythe'&&F[a]<100)legende(LEGENDES[F[a]]);else if(++fil%5===0)legende(fil+' paires d’affilée, sans aide');eclats(a,b);son('p'+Math.min(7,suite++));if(suite>7)suite=3;H.push([a,b]);A[a]=A[b]=0;sel=-1;[a,b].forEach(i=>{const e=els[i];e.classList.remove('pris');e.style.zIndex=99999;e.classList.add('part');setTimeout(()=>e.remove(),300);els[i]=null});
   garde();etat();const n=A.reduce((x,y)=>x+y,0);
   if(!n){fini=true;setTimeout(gagne,380);return}
   if(n===Math.floor(T.length/4)*2)passe(['cheveux','Déjà la moitié !']);
   if(!coups(V,A,F).length)setTimeout(bloque,420)}
 // Sans mélange disponible, il reste à revenir en arrière ou à recommencer
-const melangeur=()=>{if(M.jeu.mel<99&&M.jeu.mel!==undefined)M.jeu.mel--;brasse();compteurs()};
-function recommence(){if(H.length)son('brasse');const m=M.muet;M.muet=1;while(H.length)annule(60);M.muet=m;M.jeu.ind=NIVEAUX[niv()][2];M.jeu.mel=NIVEAUX[niv()][3];save();dessine()}
+const melangeur=()=>{if(M.jeu.mel<99&&M.jeu.mel!==undefined)M.jeu.mel--;fil=0;M.jeu.aide=1;brasse();compteurs()};
+function recommence(){if(H.length)son('brasse');const m=M.muet;M.muet=1;while(H.length)annule(60);M.muet=m;M.jeu.aide=0;fil=0;M.jeu.ind=NIVEAUX[niv()][2];M.jeu.mel=NIVEAUX[niv()][3];save();dessine()}
 function impasse(t,p){if(reste('mel')>0)dit(t,p,'Mélanger',melangeur,'Revenir en arrière',()=>annule(3));else dit(t,p,'Revenir en arrière',()=>annule(3),'Recommencer ce plateau',recommence)}
+// Une petite gerbe d'éclats sur chaque paire trouvée
+function eclats(...L){L.forEach(i=>{const e=els[i];if(!e)return;const x=document.createElement('i');x.className='eclat';x.style.left=e.offsetLeft+e.offsetWidth*.46+'px';x.style.top=e.offsetTop+e.offsetHeight*.46+'px';$('jeu').appendChild(x);setTimeout(()=>x.remove(),460)})}
 function bloque(){impasse('Plus aucune paire libre',niv()>2?'Le jury reste de marbre. Mais une solution existe, c’est promis.':'Ça arrive même aux meilleures. Rien n’est perdu.')}
-function annule(n){suite=0;if(H.length)son('lache');for(let k=0;k<(n||1)&&H.length;k++){const x=H.pop();if(x.length===2&&!Array.isArray(x[0])){A[x[0]]=A[x[1]]=1}else{T=x[0];A=x[1];F=x[2];V=voisins(T)}}
+function annule(n){suite=fil=0;if(H.length)son('lache');for(let k=0;k<(n||1)&&H.length;k++){const x=H.pop();if(x.length===2&&!Array.isArray(x[0])){A[x[0]]=A[x[1]]=1}else{T=x[0];A=x[1];F=x[2];V=voisins(T)}}
   sel=-1;garde();dessine()}
 function brasse(){const L=[];for(let i=0;i<T.length;i++)if(A[i])L.push(i);if(L.length<2)return;suite=0;son('brasse');H.push([T.map(t=>t.slice()),A.slice(),F.slice()]);
   const c={},P=[];L.forEach(i=>c[F[i]]=(c[F[i]]||0)+1);for(const f in c)for(let k=0;k<c[f]/2;k++)P.push(+f);
@@ -74,7 +76,7 @@ function brasse(){const L=[];for(let i=0;i<T.length;i++)if(A[i])L.push(i);if(L.l
     const W=Math.min(6,Math.max(2,Math.ceil(Math.sqrt(L.length))));T=L.map((_,k)=>[k%W,Math.floor(k/W),0]);A=T.map(()=>1);V=voisins(T);do f=distribue(T,V,A,P);while(!f)}
   F=f;sel=-1;garde();dessine()}
 $('ba').onclick=()=>{if(!fini)annule()};$('bm').onclick=()=>{if(!fini&&reste('mel')>0)melangeur()};
-$('bi').onclick=()=>{if(fini||reste('ind')<1)return;const r=indice(V,A,F,niv()>1?450:160);if(!r)return bloque();if(M.jeu.ind<99)M.jeu.ind--;save();sel=-1;etat();sansAide();
+$('bi').onclick=()=>{if(fini||reste('ind')<1)return;const r=indice(V,A,F,niv()>1?450:160);if(!r)return bloque();if(M.jeu.ind<99)M.jeu.ind--;M.jeu.aide=1;fil=0;save();sel=-1;etat();sansAide();
   if(!r.sur)return impasse('Cette partie est mal engagée','Avec les tuiles comme elles sont, elle ne semble plus pouvoir se vider.');
   suite=0;r.c.forEach(i=>els[i].classList.add('aide'));if(nIndice++%5===0)passe(MOTS[(nIndice/5|0)%MOTS.length])};
 function dit(t,p,a,f,b,g){$('dt').textContent=t;$('dp').textContent=p;$('d1').textContent=a;$('d2').textContent=b;montre('dial');$('d1').onclick=()=>{cache('dial');f()};$('d2').onclick=()=>{cache('dial');if(g)g()}}
@@ -89,12 +91,13 @@ const MORCEAUX=6;
 const BRAVOS=['Bravo, Catherine !','Quel coup d’œil, Catherine !','Plateau net, Catherine !','Pas une tuile ne résiste !','Beau travail, Catherine !','Et hop, tout est rangé !'];
 function vignette(n,neuf){const p=PHOTOS[n],k=Math.min(MORCEAUX,Math.max(0,M.gagnes-n*MORCEAUX)),c=p.l>p.h?[3,2]:[2,3],o=[4,0,2,5,1,3];
   return `<div class="photo" style="max-width:${p.l>p.h?440:290}px"><img src="${p.f}" alt="" width="${p.l}" height="${p.h}" style="height:auto"><div style="grid-template-columns:repeat(${c[0]},1fr);grid-template-rows:repeat(${c[1]},1fr)">${Array.from({length:6},(_,i)=>{const r=o.indexOf(i);return `<s class="${neuf&&r===k-1?'neuf':r<k?'vu':''}"></s>`}).join('')}</div></div>`}
-function gagne(){son('victoire');M.gagnes++;if(M.jeu.s!=='jour'){M.faits[M.jeu.p]=1;M.niv=M.niv||{};M.niv[M.jeu.p]=Math.max(M.niv[M.jeu.p]||0,niv()+1)}M.jeu.fin=1;save();
+function gagne(){son('victoire');M.gagnes++;if(M.jeu.s!=='jour'){M.faits[M.jeu.p]=1;M.niv=M.niv||{};M.niv[M.jeu.p]=Math.max(M.niv[M.jeu.p]||0,niv()+1);if(M.jeu.aide===0){M.or=M.or||{};M.or[M.jeu.p]=1}}M.jeu.fin=1;save();
   $('vn').textContent=M.garde?'Reprendre mon plateau':'Plateau suivant';$('maree').classList.remove('on');void $('maree').getBoundingClientRect();$('maree').classList.add('on');
   const n=Math.floor((M.gagnes-1)/MORCEAUX),plein=M.gagnes%MORCEAUX===0;$('vt').textContent=BRAVOS[(M.gagnes-1)%BRAVOS.length];
   if(n<PHOTOS.length){$('vp').textContent=plein?'La photo est complète. La voici dans l’album.':`Un morceau de photo de plus. Encore ${MORCEAUX-M.gagnes%MORCEAUX} pour la voir en entier.`;$('vf').innerHTML=vignette(n,true)}
   else{$('vp').textContent=`${M.gagnes} plateaux vidés, l’album est complet.`;$('vf').innerHTML=vignette(M.gagnes%PHOTOS.length,false)}
   if(M.jeu.s!=='jour'&&niv()>1)$('vp').textContent=(niv()>2?'Agrégation : avec les félicitations du jury. ':'Bac : mention très bien. ')+$('vp').textContent;
+  const tp=Carnet.tampon(),pz=Carnet.pause();if(M.jeu.aide===0)$('vp').textContent='Sans aucune aide ! '+$('vp').textContent;if(tp)$('vp').textContent+=' Et un tampon de plus dans le carnet de voyage.';if(pz)$('vp').textContent+=' '+pz;$('vtam').style.display=tp?'':'none';
   setTimeout(()=>montre('vic'),1500)}
 $('vn').onclick=()=>{cache('vic');if(M.garde){M.jeu=M.garde;delete M.garde;save();return reprend()}let p=M.p;for(let k=0;k<=30;k++){const q=(M.p+k)%30;if(!M.faits[q]){p=q;break}if(k===30)p=(M.p+1)%30}lance(p,M.set)};
 $('va').onclick=()=>{album()};
@@ -103,8 +106,8 @@ function album(){$('af').innerHTML=PHOTOS.map((_,i)=>M.gagnes>i*MORCEAUX||i===0?
 
 function mini(p){const t=pose(p),X=Math.max(...t.map(a=>a[0]))+1,Y=Math.max(...t.map(a=>a[1]))+1,k=['#fff6dc','#ffe39a','#ffc65c','#f59a3c','#e5402f'];
   return `<svg viewBox="-.2 -.2 ${X+.4} ${Y*1.27+.4}">${t.sort((a,b)=>a[2]-b[2]).map(a=>`<rect x="${a[0]+.04}" y="${a[1]*1.27+.04}" width=".92" height="1.19" rx=".14" fill="${k[Math.min(4,a[2])]}" stroke="#12293a" stroke-width=".07"/>`).join('')}</svg>`}
-$('mp').onclick=()=>{cache('menu');const n=Object.keys(M.faits).length;$('pf').textContent=n?`${n} sur ${PLATEAUX.length} déjà vidés, en jaune.`:'Du plus simple au plus garni.';
-  $('liste').innerHTML=PLATEAUX.map((p,i)=>`<button data-p="${i}" class="${M.faits[i]?'fait':''}">${mini(p)}<span>${p.n}${(M.niv||{})[i]?`<small>${NIVEAUX[M.niv[i]-1][0]}</small>`:''}</span></button>`).join('');montre('plateaux')};
+$('mp').onclick=()=>{cache('menu');const n=Object.keys(M.faits).length;$('pf').textContent=n?`${n} sur ${PLATEAUX.length} déjà vidés, en jaune. Une étoile : sans aucune aide.`:'Du plus simple au plus garni.';
+  $('liste').innerHTML=PLATEAUX.map((p,i)=>`<button data-p="${i}" class="${M.faits[i]?'fait':''}">${mini(p)}<span>${(M.or||{})[i]?'★ ':''}${p.n}${(M.niv||{})[i]?`<small>${NIVEAUX[M.niv[i]-1][0]}</small>`:''}</span></button>`).join('');montre('plateaux')};
 $('liste').onclick=e=>{const b=e.target.closest('button');if(b){cache('plateaux');change(()=>lance(+b.dataset.p,M.set))}};
 function listeJeux(){$('jeux').innerHTML=prefs.map(k=>`<button data-k="${k}" aria-pressed="${M.set===k}"><i></i><i></i><i></i><span>${JEUX[k][0]}</span></button>`).join('');
   $('jeux').querySelectorAll('button').forEach(b=>b.querySelectorAll('i').forEach((x,n)=>face(x,JEUX[b.dataset.k][2][n],b.dataset.k)))}
@@ -142,7 +145,8 @@ function volets(o){occ=o;const f=o==='anniv',d=new Date().getDate(),c=$('ouvertu
 $('fen').onclick=()=>{if(!$('ouverture').classList.contains('ouvert'))son('volets');$('ouverture').classList.add('ouvert');$('oh').textContent=occ==='anniv'?'Joyeux anniversaire, Catherine\u00a0!':'Joyeux Noël, Catherine\u00a0!';$('op').innerHTML='&nbsp;'};
 $('og').onclick=()=>{cache('ouverture');$('ouverture').querySelectorAll('.flocon').forEach(x=>x.remove());const a=new Date().getFullYear(),f=occ==='anniv';
   if(f)M.anniv=a;else M.noel=a;if(!M.vu||f||new Date().getMonth()===11){const p=M.p;if(entame())M.garde=M.jeu;lance(f?GATEAU:SAPIN,f?'gourmand':'noel');M.p=p}M.vu=1;save()};
-$('mvo').onclick=$('nv').onclick=()=>{location.href='voyage.html'};$('np').onclick=()=>cache('neuf');
+$('vtam').onclick=()=>{location.href='voyage.html#carnet'};
+$('mvo').onclick=$('bvoy').onclick=$('nv').onclick=()=>{location.href='voyage.html'};$('np').onclick=()=>cache('neuf');
 // Musique : rangée sous le plateau, qui garde sa taille
 $('mmu').onclick=()=>{cache('menu');Musique.ouvre($('radio'),()=>{document.documentElement.classList.remove('musique');$('mmu').textContent='Écouter de la musique';$('zone').scrollTop=0;dessine()});if($('radio').firstChild){document.documentElement.classList.add('musique');$('mmu').textContent='Arrêter la musique';dessine();$('zone').scrollTop=1e5}};
 $('mv').onclick=()=>{cache('menu');const d=new Date();volets(d.getMonth()===10&&d.getDate()>11&&d.getDate()<19?'anniv':'noel')};
@@ -158,6 +162,8 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(dessine,120)});
 if(M.nuit===undefined)M.nuit=false;reglages();if(M.jeu&&M.jeu.A.some(x=>x))reprend();else lance(M.p||0,M.set);pret=true;surprise();
+// Retour après une absence : où en était-on ?
+{const t=Date.now(),n=M.jeu.A.reduce((a,b)=>a+b,0)/2;let ici=0;try{ici=+localStorage.getItem('mahjong-ici')||0}catch(e){}if(M.vu&&ici&&t-ici>72e5&&entame()&&!$('ouverture').classList.contains('on'))setTimeout(()=>passe(['coucou',n===1?'Plus qu’une paire !':`Te revoilà ! Plus que ${n} paires.`]),700);const note=()=>{try{localStorage.setItem('mahjong-ici',Date.now())}catch(e){}};note();document.addEventListener('visibilitychange',()=>{if(document.hidden)note()})}
 if(M.vu&&!M.voyage&&!$('ouverture').classList.contains('on')){M.voyage=M.vuniv=1;save();montre('neuf')}
 else if(M.vu&&!M.vuniv&&!$('ouverture').classList.contains('on')){M.vuniv=1;save();dit('Quatre niveaux, Catherine','Sixième, Brevet, Bac ou Agrégation : à toi de voir. Jusqu’ici, tu jouais au Brevet.','Choisir mon niveau',niveaux,'Plus tard')}
 }

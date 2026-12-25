@@ -50,6 +50,7 @@ main{max-width:620px;margin:0 auto;padding:0 0 26px}
 .fig{width:88px;height:88px;background-image:url(pantheon.webp);background-size:800% auto;flex:none}
 .trouve{display:flex;align-items:center}.trouve .fig{margin-right:10px}
 #pan{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;padding:0 10px}#pan button{background:var(--page);color:var(--encre);padding:8px 2px;font-size:16px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}#pan .fig{width:72px;height:72px;margin-bottom:4px}#pan .cache{opacity:.65}#pan .cache .fig{filter:brightness(0);opacity:.32}.nuit #pan .cache .fig{filter:brightness(0) invert(.8);opacity:.25}
+#tampons{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px}#tampons button{background:#fbf6ea;border-radius:6px;padding:8px}#tampons svg,.grand svg{display:block;width:100%;mix-blend-mode:multiply}.page1{background:#fbf6ea;margin:12px 10px;border-radius:6px;padding:12px}.grand{max-width:250px;margin:0 auto}
 /* note */
 .note{display:flex;align-items:center;margin:6px 0 4px}.note span{font-size:62px;border:4px solid var(--rouge);border-radius:50%/46%;padding:6px 18px 0;transform:rotate(-5deg);margin-right:14px;white-space:nowrap}.note p{flex:1}
 #bilan{list-style:none;margin:10px 0 0;padding:0}#bilan li{line-height:28px}#bilan li b{color:var(--vert)}#bilan li.non b{color:var(--rouge)}

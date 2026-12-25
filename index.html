@@ -27,9 +27,9 @@ button:focus-visible{outline:4px solid var(--mimosa);outline-offset:2px}button:a
 #app{height:100%;display:flex;flex-direction:column;position:relative}
 #decor{position:absolute;left:0;top:0;width:100%;height:100%}
 header,#zone,#bas{position:relative}
-header{flex:none;display:flex;align-items:center;padding:8px 10px;color:#fff;background:var(--fond)}
+header{flex:none;display:flex;align-items:center;padding:5px 8px;color:#fff;background:var(--fond)}
 #logo{flex:none;width:50px;height:50px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:3px solid #fff;margin-right:10px}#logo img{width:100%;display:block}
-h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{display:block;font-size:16px;font-weight:600;margin-top:2px}
+h1{font-size:19px;line-height:1.05;font-weight:800;margin:0;flex:1}h1 small{display:block;font-size:15px;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #reste{flex:none;text-align:center;font-size:14px;line-height:1.1}#reste b{display:block;font-size:26px;font-weight:800}
 #zone{flex:1 1 0;height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #jeu{position:relative;z-index:0}
@@ -43,7 +43,7 @@ h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{displ
 .t.part{transition:transform .28s ease-in,opacity .28s ease-in;transform:scale(1.25) translateY(-14px);opacity:0;pointer-events:none}
 .t.bute{animation:bute .22s}
 @keyframes bute{30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
-#legende{position:absolute;left:50%;top:80px;transform:translate(-50%,-14px);z-index:5;max-width:92%;background:#fff;color:#12293a;border-radius:20px;padding:7px 18px;font-size:19px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#legende.on{opacity:1;transform:translate(-50%,0)}
+#legende{position:absolute;left:50%;top:80px;transform:translate(-50%,-14px);z-index:5;width:max-content;max-width:92%;background:#fff;color:#12293a;border-radius:20px;padding:7px 18px;font-size:19px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#legende.on{opacity:1;transform:translate(-50%,0)}
 #bas{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:7px;padding:9px 9px 12px;background:var(--fond)}
 #bas button{font-size:17px;padding:4px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 #bas svg{width:25px;height:25px;margin-bottom:3px}#bas button[disabled]{opacity:.45}
@@ -66,6 +66,9 @@ h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{displ
 .lecteur{background:var(--nuit);color:#fff;padding:14px 12px 20px;width:100%}.lecteur p{font-size:17px;margin:0 0 8px}.lecteur iframe{display:block;width:100%;height:230px;border:0;background:#000;border-radius:8px}.lecteur .choix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.lecteur button,.lecteur a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;border-radius:12px;font-size:18px;padding:6px 8px;background:#ffd84a;color:#1d2350;text-decoration:none;margin:0}.lecteur a{background:#fff}.lecteur .fermer{grid-column:1/-1;background:#39406e;color:#fff}.lecteur small{font-size:14px;line-height:1.35;display:block}
 #nivs button{display:block;width:100%;margin:0 0 9px;padding:10px 14px;text-align:left;font-size:17px;line-height:1.25;background:var(--ciel);color:#12293a}#nivs b{display:block;font-size:22px;font-weight:800}.nuit #nivs button{background:#24506a;color:#fff}#nivs button[aria-pressed=true]{background:var(--mimosa);color:#12293a}
 #liste small{display:block;font-size:14px}
+#bvoy{flex:none;width:58px;min-height:0;padding:0;margin:0 8px;background:none;color:#fff;font-size:14px;line-height:1.15;text-align:center}#bvoy img{display:block;width:52px;height:36px;margin:0 auto 1px;object-fit:cover;object-position:50% 40%;border-radius:8px;border:2px solid #fff}#bvoy:active{background:none;opacity:.7}
+.eclat{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;z-index:99998;pointer-events:none;color:#ffd84a;box-shadow:0 -34px 0 1px,24px -24px 0 0 #fff,34px 0 0 1px,24px 24px 0 0 #fff,0 34px 0 1px,-24px 24px 0 0 #fff,-34px 0 0 1px,-24px -24px 0 0 #fff;animation:eclat .45s ease-out both}
+@keyframes eclat{from{transform:scale(.25);opacity:1}to{transform:scale(1.35);opacity:0}}
 /* album : la photo se découvre morceau par morceau */
 .photo{position:relative;border-radius:12px;overflow:hidden;margin:0 auto 12px;background:var(--pierre2)}
 .photo img{width:100%;display:block}
@@ -108,7 +111,7 @@ h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{displ
 <body>
 <div id="app">
 <svg id="decor" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="800" fill="var(--mer)"/><rect width="400" height="215" fill="var(--ciel)"/><path d="M0 215V178L38 160 70 172 104 146 150 170 188 162 226 184 262 178 300 215Z" fill="var(--pierre)"/><path d="M38 160 70 172 60 215H20ZM104 146 150 170 138 215H96ZM188 162 226 184 220 215H180Z" fill="var(--pierre2)"/><path d="M286 215 322 194 352 203 400 186V215Z" fill="var(--pierre)"/><g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"><path d="M20 262q14-10 28 0t28 0M250 290q14-10 28 0t28 0M90 372q14-10 28 0t28 0M300 430q14-10 28 0t28 0M30 520q14-10 28 0t28 0M220 588q14-10 28 0t28 0M110 690q14-10 28 0t28 0M310 730q14-10 28 0t28 0"/></g></svg>
-<header><button id="logo" aria-label="Dire bonjour à Catherine"><img src="logo.webp" alt=""></button><h1>Le mah-jong de Catherine<small id="nom"></small></h1><div id="reste"><b id="nb"></b>paires</div></header>
+<header><button id="logo" aria-label="Dire bonjour à Catherine"><img src="logo.webp" alt=""></button><h1>Le mah-jong de Catherine<small id="nom"></small></h1><button id="bvoy" aria-label="Le voyage de Catherine : histoire, cartes et mythologie"><img src="petra.webp" alt=""><span>Voyage</span></button><div id="reste"><b id="nb"></b>paires</div></header>
 <div id="zone"><div id="jeu" role="application" aria-label="Plateau de mah-jong"></div><div id="radio"></div></div>
 <div id="legende" aria-live="polite"></div>
 <div id="bas">
@@ -120,7 +123,7 @@ h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{displ
 <svg id="maree" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40q25-34 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0Z" fill="#fff"/><path d="M0 54q25-34 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0Z" fill="#3aa3c9"/><path d="M0 110q25-26 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0Z" fill="#1c7ba6"/></svg>
 <div id="scene" aria-hidden="true"><p id="sp"></p><img src="coucou.webp" alt=""></div>
 <div class="voile" id="dial" role="dialog" aria-modal="true"><div class="carte"><h2 id="dt"></h2><p id="dp"></p><button id="d1"></button><button id="d2" class="second"></button></div></div>
-<div class="voile" id="vic" role="dialog" aria-modal="true"><div class="carte"><h2 id="vt"></h2><p id="vp"></p><div id="vf"></div><button id="vn">Plateau suivant</button><button id="va" class="second">Mon album</button></div></div>
+<div class="voile" id="vic" role="dialog" aria-modal="true"><div class="carte"><h2 id="vt"></h2><p id="vp"></p><div id="vf"></div><button id="vn">Plateau suivant</button><button id="va" class="second">Mon album</button><button id="vtam" class="second">Voir mon tampon</button></div></div>
 <div class="voile" id="menu" role="dialog" aria-modal="true"><div class="carte">
 <button class="large voyage" id="mvo"><img src="petra.webp" alt=""><span>Le voyage de Catherine<small>Histoire, cartes et mythologie</small></span></button><button class="large" id="mp">Choisir un plateau</button><button class="large" id="mniv"></button><button class="large" id="mt">Choisir les tuiles</button><button class="large" id="mj">Surprise du jour</button><button class="large" id="mal">Mon album photo</button>
 <button class="large second" id="mr">Recommencer ce plateau</button><button class="large second" id="mmu">Écouter de la musique</button><button class="large second" id="mson"></button><button class="large second" id="mo"></button><button class="large second" id="mph"></button><button class="large second" id="mn"></button><button class="large second" id="ms"></button><button class="large second" id="mi">Mettre l’icône sur l’écran d’accueil</button><button class="large second" id="mv">Rouvrir les volets</button><button class="large" id="mf">Fermer</button>
@@ -139,6 +142,7 @@ h1{font-size:21px;line-height:1.1;font-weight:800;margin:0;flex:1}h1 small{displ
 <script src="photos.js"></script>
 <script src="sons.js"></script>
 <script src="musique.js"></script>
+<script src="carnet.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>
