@@ -4,4 +4,4 @@ Solitaire mah-jong à grandes tuiles : 32 plateaux toujours gagnables, une surpr
 
 Dessins des tuiles : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft (MIT). Polices Atkinson Hyperlegible Next et Noto Serif SC (SIL Open Font License).
 
-Après une modification, changer le numéro `mahjong-2` dans `sw.js` pour que la nouvelle version arrive sur les téléphones.
+Après une modification, changer le numéro `mahjong-3` dans `sw.js` pour que la nouvelle version arrive sur les téléphones.
