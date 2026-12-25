@@ -72,4 +72,11 @@ function indice(V,A,F,ms){const t=Date.now(),C=coups(V,A,F);if(!C.length)return 
       if(!p)p=m;B[m[0]]=B[m[1]]=0;n-=2}
     if(!n)return{c:p,sur:true}}
   return{c:C[0],sur:false}}
-if(typeof module!=='undefined')module.exports={PLATEAUX,pose,invente,voisins,libre,distribue,coups,indice,setAlea:f=>ALEA=f,graine};
+// Part des parties gagnées par un joueur qui prend la première paire venue : plus elle est basse, plus le plateau est piégeux
+function facilite(V,F,N){let g=0;const L=V.length,B=new Uint8Array(L);
+  const ouv=i=>{const v=V[i];for(const j of v.dessus)if(B[j])return false;let a=true;for(const j of v.g)if(B[j])a=false;if(a)return true;for(const j of v.d)if(B[j])return false;return true};
+  for(let e=0;e<N;e++){B.fill(1);let n=L;while(n>0){const vu={},P=[];for(let i=0;i<L;i++)if(B[i]&&ouv(i)){const q=vu[F[i]]||(vu[F[i]]=[]);for(const j of q)P.push([j,i]);q.push(i)}
+      if(!P.length)break;const c=P[hasard(P.length)];B[c[0]]=B[c[1]]=0;n-=2}if(!n)g++}return g/N}
+// Parmi plusieurs donnes gagnables, garde la plus piégeuse trouvée dans le temps imparti
+function corse(T,V,tirage,max,ms){const t=Date.now(),A=T.map(()=>1);let m=null,s=2;for(let k=0;k<max&&(k<2||Date.now()-t<ms);k++){const f=distribue(T,V,A,tirage());if(!f)continue;const v=facilite(V,f,24);if(v<s){s=v;m=f}}return m}
+if(typeof module!=='undefined')module.exports={PLATEAUX,pose,invente,voisins,libre,distribue,coups,indice,facilite,corse,setAlea:f=>ALEA=f,graine};
